@@ -15,6 +15,7 @@ body { font-family: Arial; background: #eef2ff; padding: 12px; }
 .seat { padding: 12px 5px; border-radius: 8px; border: 1px solid #ccc; cursor: pointer; background: #f3f4f6; font-size: 14px; }
 .seat.female { background: #fce7f3; border-color: #ec4899; }
 .seat.selected { background: #4ade80; }
+.seat.booked { background: #ef4444; color: white; cursor: not-allowed; }
 </style>
 </head>
 <body>
@@ -24,7 +25,7 @@ body { font-family: Arial; background: #eef2ff; padding: 12px; }
 <div id="map"></div>
 <button class="sos" onclick="sendSOS()">🚨 SOS - SEND LIVE LOCATION</button>
 <h3 style="margin-top:15px;">💺 Book Your Seat</h3>
-<p style="font-size:13px; margin:5px 0;">Pink = Female Only</p>
+<p style="font-size:13px; margin:5px 0;">Pink = Female Only | Red = Already Booked</p>
 <div class="seats" id="seats"></div>
 <p id="msg" style="margin-top:10px; font-weight:bold;"></p>
 </div>
@@ -40,21 +41,10 @@ setInterval(function(){
   bus.setLatLng([lat, lng]);
   map.setView([lat, lng]);
 }, 3000);
-let seatsDiv = document.getElementById("seats");
-for(let i=1; i<=8; i++){
-  let b = document.createElement("div");
-  b.className = "seat" + (i<=4 ? " female" : "");
-  b.innerText = "Seat " + i;
-  b.onclick = function(){
-    b.classList.toggle("selected");
-    document.getElementById("msg").innerText = "Seat " + i + " Selected ✅";
-  };
-  seatsDiv.appendChild(b);
-}
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyAU8VXLPUZQ1-TNeEoTNku9-qGi6mB3apk",
   authDomain: "smart-bus-tracking-921c8.firebaseapp.com",
@@ -66,20 +56,39 @@ const firebaseConfig = {
 };
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+
 window.sendSOS = async function() {
   let loc = "GPS not allowed";
   try {
     const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, {enableHighAccuracy: true, timeout: 15000, maximumAge: 0}));
     loc = `https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude} (${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}) - Accuracy: ${Math.round(pos.coords.accuracy)}m`;
   } catch(e) {}
-  await addDoc(collection(db, "sos"), {
-    name: "Laiba Israr",
-    bus: "Bus 5",
-    location: loc,
-    time: new Date().toString()
-  });
+  await addDoc(collection(db, "sos"), { name: "Laiba Israr", bus: "Bus 5", location: loc, time: new Date().toString() });
   alert("SOS Sent! Admin will see it LIVE ✅");
 }
+
+// SEAT BOOKING
+let seatsDiv = document.getElementById("seats");
+let seatBtns = {};
+for(let i=1; i<=8; i++){
+  let b = document.createElement("div");
+  b.className = "seat" + (i<=4 ? " female" : "");
+  b.innerText = "Seat " + i;
+  b.onclick = async function(){
+    if(b.classList.contains("booked")) return;
+    await addDoc(collection(db, "bookings"), { seat: i, name: "Laiba Israr", bus: "Bus 5", time: new Date().toString() });
+    document.getElementById("msg").innerText = "Seat " + i + " Booked ✅ Saved to Firebase!";
+  };
+  seatsDiv.appendChild(b);
+  seatBtns[i] = b;
+}
+onSnapshot(collection(db, "bookings"), (snap) => {
+  snap.forEach(d => {
+    let bk = d.data();
+    let btn = seatBtns[bk.seat];
+    if(btn){ btn.classList.add("booked"); btn.innerText = "Seat " + bk.seat + " ❌"; }
+  });
+});
 </script>
 </body>
 </html>
