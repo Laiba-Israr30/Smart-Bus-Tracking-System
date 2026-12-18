@@ -22,7 +22,7 @@ body { font-family: Arial; background: #eef2ff; padding: 12px; }
 <h2>🚌 Bus 5 - University Route</h2>
 <p style="margin:8px 0;">ETA: 5 mins | Driver: Ahmed</p>
 <div id="map"></div>
-<button class="sos" onclick="sos()">🚨 SOS EMERGENCY</button>
+<button onclick="sendSOS()">🚨 SOS</button>
 <h3 style="margin-top:15px;">💺 Book Your Seat</h3>
 <p style="font-size:13px; margin:5px 0;">Pink = Female Only</p>
 <div class="seats" id="seats"></div>
@@ -51,7 +51,30 @@ for(let i=1; i<=8; i++){
   };
   seatsDiv.appendChild(b);
 }
-function sos(){ alert("SOS Sent! Admin & Driver Notified 🚨"); }
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyAU8VXLPUZQ1-TNeEoTNku9-qGi6mB3apk",
+  authDomain: "smart-bus-tracking-921c8.firebaseapp.com",
+  projectId: "smart-bus-tracking-921c8",
+  storageBucket: "smart-bus-tracking-921c8.firebasestorage.app",
+  messagingSenderId: "366179080930",
+  appId: "1:366179080930:web:a9bb566f2f005503f15cbb",
+  measurementId: "G-N9DTXBYWQ9"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+window.sendSOS = async function() {
+  await addDoc(collection(db, "sos"), {
+    name: "Laiba Israr",
+    bus: "Bus 5",
+    location: "University Road, Peshawar",
+    time: new Date().toString()
+  });
+  alert("SOS Sent! Admin will see it LIVE ✅");
+}
 </script>
 </body>
 </html>
