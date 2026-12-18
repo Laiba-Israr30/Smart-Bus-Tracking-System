@@ -1,40 +1,32 @@
 <!DOCTYPE html>
-<html>
-<head>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin - Smart Bus</title>
-<style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: Arial; background: #f0f2f5; width: 100vw; min-height: 100vh; }
-header { background: #1a237e; color: white; padding: 20px; text-align: center; width: 100%; font-size: 24px; font-weight: bold; }
-.container { width: 100%; max-width: 100% !important; padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-h3 { margin-bottom: 15px; color: #1a237e; }
-.alert { background: #ffebee; border-left: 5px solid red; padding: 15px; border-radius: 10px; margin-bottom: 10px; }
-.bus { background: #e8f5e9; padding: 12px; border-radius: 10px; margin-bottom: 10px; font-size: 16px; }
-button { background: #1a237e; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; margin-top: 10px; }
-@media (max-width: 700px) { .container { grid-template-columns: 1fr; } }
-</style>
-</head>
-<body>
-<header>🚌 Smart Bus - Admin Panel</header>
-<div class="container">
-<div class="card">
-<h3>🚨 SOS Alerts</h3>
-<div class="alert">
-<b>Laiba Israr - Bus 5</b><br>
-Location: University Road, Peshawar<br>
-Time: Just Now<br>
-<button onclick="alert('Help Sent to Laiba!')">Resolve</button>
-</div>
-</div>
-<div class="card">
-<h3>🚌 All Buses Live</h3>
-<div class="bus">Bus 1 - Hayatabad - On Time ✅</div>
-<div class="bus">Bus 5 - University Road - Running 🟢</div>
-<div class="bus">Bus 3 - Warsak Road - Delayed 10 mins 🟡</div>
-<h3 style="margin-top:20px;">🪑 Female Seats Booked Today: 24</h3>
-</div>
-</div>
-</body>
-</html>
+<html><head><title>Admin - Live SOS</title>
+<style>body{font-family:Arial;background:#111;color:white;padding:20px}.card{background:#ff2222;padding:15px;border-radius:12px;margin:10px 0}</style>
+</head><body>
+<h1>🚨 Live SOS Alerts</h1>
+<div id="list">Waiting for SOS...</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAU8VXLP UZQ1-TNeEoTNku9-qGi6mB3apk",
+  authDomain: "saveher-9c9a9.firebaseapp.com",
+  projectId: "saveher-9c9a9",
+  storageBucket: "saveher-9c9a9.firebasestorage.app",
+  messagingSenderId: "1093120284844",
+  appId: "1:1093120284844:web:3f9fbfc3fcfc8cdb3cba4d"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const q = query(collection(db, "sos"), orderBy("time", "desc"));
+onSnapshot(q, (snap) => {
+  let html = "";
+  snap.forEach(d => {
+    let s = d.data();
+    html += `<div class="card"><b>${s.name}</b> - ${s.bus}<br>📍 ${s.location}<br>🕒 ${s.time}</div>`;
+  });
+  document.getElementById("list").innerHTML = html || "No SOS yet";
+});
+</script>
+</body></html>
