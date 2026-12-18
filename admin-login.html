@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login - Smart Bus 💖</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial; background: linear-gradient(135deg,#ff9ecd,#ff5da2,#ff8fab); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:15px; }
+.card { background: #fff0f6; padding: 30px 25px; border-radius: 26px; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 20px 40px rgba(255,0,110,0.3); border:3px solid #ff69b4; }
+input { width:100%; padding:14px; margin:8px 0; border-radius:12px; border:2px solid #ffb6d9; font-size:16px; outline:none; background:white; }
+input:focus { border-color:#ff006e; }
+button { width:100%; padding:15px; border:none; border-radius:14px; background:linear-gradient(90deg,#ff2e63,#ff006e); color:white; font-size:18px; font-weight:bold; cursor:pointer; margin-top:10px; box-shadow:0 8px 20px rgba(255,0,110,0.4); }
+button:active { transform:scale(0.98); }
+a { color:#d63384; font-size:13px; text-decoration:none; display:block; margin-top:15px; }
+</style>
+</head>
+<body>
+<div class="card">
+<div style="font-size:55px;">👧🏻🧒🏻🎒</div>
+<h2 style="color:#d63384;">🔐 Admin Login</h2>
+<p style="color:#a4133c; margin:8px 0 20px;">Smart Bus - Safe For Everyone 💙💖</p>
+
+<input type="text" id="user" placeholder="👤 Username">
+<input type="password" id="pass" placeholder="🔑 Password">
+<button onclick="login()">LOGIN 💖</button>
+<p id="msg" style="margin-top:12px; font-weight:bold; color:#ff006e;"></p>
+
+<a href="dashboard.html">← Back to Dashboard</a>
+<p style="margin-top:15px;font-size:12px;color:#a4133c;">🌸 Dora & Diego say: Travel Safe Together!</p>
+</div>
+
+<script>
+function login(){
+  let u = document.getElementById("user").value;
+  let p = document.getElementById("pass").value;
+  if(u === "admin" && p === "1234"){
+    document.getElementById("msg").innerText = "Welcome Admin! ✅";
+    setTimeout(()=>{ window.location.href = "admin.html"; }, 800);
+  } else {
+    document.getElementById("msg").innerText = "Wrong Username / Password ❌ Try admin / 1234";
+  }
+}
+</script>
+</body>
+</html>
