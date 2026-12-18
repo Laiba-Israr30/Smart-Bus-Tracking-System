@@ -1,15 +1,18 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>Bus Dashboard</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Bus - Dashboard</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
-body { font-family: Arial; background: #eef2ff; padding: 20px; }
-.card { background: white; padding: 20px; border-radius: 15px; max-width: 400px; margin: auto; text-align: center; }
-#map { height: 200px; border-radius: 12px; margin: 15px 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial; background: #eef2ff; padding: 12px; }
+.card { background: white; padding: 16px; border-radius: 15px; width: 100%; max-width: 500px; margin: auto; text-align: center; }
+#map { height: 300px; width: 100%; border-radius: 12px; margin: 15px 0; }
 .sos { background: red; color: white; border: none; padding: 15px; width: 100%; border-radius: 10px; font-size: 18px; cursor: pointer; }
 .seats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 15px; }
-.seat { padding: 12px; border-radius: 8px; border: 1px solid #ccc; cursor: pointer; background: #f3f4f6; }
+.seat { padding: 12px 5px; border-radius: 8px; border: 1px solid #ccc; cursor: pointer; background: #f3f4f6; font-size: 14px; }
 .seat.female { background: #fce7f3; border-color: #ec4899; }
 .seat.selected { background: #4ade80; }
 </style>
@@ -17,13 +20,13 @@ body { font-family: Arial; background: #eef2ff; padding: 20px; }
 <body>
 <div class="card">
 <h2>🚌 Bus 5 - University Route</h2>
-<p>ETA: 5 mins | Driver: Ahmed</p>
+<p style="margin:8px 0;">ETA: 5 mins | Driver: Ahmed</p>
 <div id="map"></div>
 <button class="sos" onclick="sos()">🚨 SOS EMERGENCY</button>
-<h3>💺 Book Your Seat</h3>
-<p>Pink = Female Only</p>
+<h3 style="margin-top:15px;">💺 Book Your Seat</h3>
+<p style="font-size:13px; margin:5px 0;">Pink = Female Only</p>
 <div class="seats" id="seats"></div>
-<p id="msg"></p>
+<p id="msg" style="margin-top:10px; font-weight:bold;"></p>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -32,14 +35,11 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
 var lat = 34.0151, lng = 71.5805;
 var bus = L.marker([lat, lng]).addTo(map);
 bus.bindPopup("🚌 Bus 5 - University Road").openPopup();
-
-// Bus moves like real GPS!
 setInterval(function(){
   lat += 0.001; lng += 0.001;
   bus.setLatLng([lat, lng]);
   map.setView([lat, lng]);
 }, 3000);
-
 let seatsDiv = document.getElementById("seats");
 for(let i=1; i<=8; i++){
   let b = document.createElement("div");
