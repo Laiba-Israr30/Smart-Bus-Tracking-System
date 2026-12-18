@@ -3,40 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Smart Bus - Dashboard</title>
+<title>Smart Bus - Dashboard 💖</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Segoe UI', Arial; background: linear-gradient(135deg,#6366f1,#a855f7,#ec4899); padding: 12px; min-height:100vh; }
-.card { background: white; padding: 22px; border-radius: 24px; width: 100%; max-width: 500px; margin: auto; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
-#map { height: 300px; width: 100%; border-radius: 16px; margin: 15px 0; border:3px solid #eef2ff; }
-.sos { background: linear-gradient(90deg,#ef4444,#dc2626); color: white; border: none; padding: 16px; width: 100%; border-radius: 14px; font-size: 18px; font-weight:bold; cursor: pointer; box-shadow:0 8px 20px rgba(239,68,68,0.4); }
+body { font-family: 'Segoe UI', Arial; background: linear-gradient(135deg,#ff9ecd,#ff6eb4,#ff9ecd); padding: 12px; min-height:100vh; }
+.card { background: #fff0f6; padding: 20px; border-radius: 26px; width: 100%; max-width: 500px; margin: auto; text-align: center; box-shadow: 0 20px 40px rgba(255,105,180,0.4); border:3px solid #ff69b4; }
+#map { height: 280px; width: 100%; border-radius: 16px; margin: 12px 0; border:3px solid #ffb6d9; }
+.sos { background: linear-gradient(90deg,#ff2e63,#ff006e); color: white; border: none; padding: 16px; width: 100%; border-radius: 14px; font-size: 18px; font-weight:bold; cursor: pointer; box-shadow:0 8px 20px rgba(255,0,110,0.4); }
 .seats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 15px; }
-.seat { padding: 16px 5px; border-radius: 14px; border: 1px solid #e5e7eb; cursor: pointer; background: #f3f4f6; font-size: 14px; font-weight:bold; }
-.seat.female { background: #fce7f3; border-color: #ec4899; color:#be185d; }
-.seat.booked { background: #ef4444; color: white; }
-.badge{background:#dcfce7;color:#166534;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:bold}
-.header-emoji{font-size:32px}
+.seat { padding: 16px 5px; border-radius: 14px; border: 2px solid #ffb6d9; cursor: pointer; background: white; font-size: 14px; font-weight:bold; color:#d63384; }
+.seat.female { background: #fce7f3; border-color: #ff69b4; color:#be185d; }
+.seat.booked { background: #ff2e63; color: white; }
+.badge{background:#ffdeeb;color:#c9184a;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:bold}
+.dora{width:110px;height:110px;object-fit:cover;border-radius:50%;border:4px solid #ff69b4;background:white}
 </style>
 </head>
 <body>
 <div class="card">
-<div class="header-emoji">🚌</div>
-<h2>Bus 5 - University Route</h2>
-<p style="margin:10px 0;"><span class="badge">● LIVE</span> &nbsp; Driver: Ahmed</p>
+<img class="dora" src="https://static.wikia.nocookie.net/dora/images/1/13/Dora_Marquez.png/revision/latest?cb=20200812180251" alt="Dora">
+<h2 style="color:#d63384;">💖 Bus 5 - University Route</h2>
+<p style="margin:10px 0;"><span class="badge">● LIVE</span> &nbsp; Driver: Ahmed &nbsp; 🎒 Dora is riding!</p>
 <div id="map"></div>
 <button class="sos" onclick="sendSOS()">🚨 SOS - SEND LIVE LOCATION</button>
-<h3 style="margin-top:20px;">💺 Book Your Seat</h3>
-<p style="font-size:13px; margin:6px 0; color:#666;">Pink = Female Only | Red = Booked (Tap to Cancel)</p>
+<h3 style="margin-top:20px;color:#d63384;">💺 Book Your Seat</h3>
+<p style="font-size:13px; margin:6px 0; color:#a4133c;">Pink = Female Only | Red = Booked (Tap to Cancel)</p>
 <div class="seats" id="seats"></div>
-<p id="msg" style="margin-top:12px; font-weight:bold; color:#4f46e5;"></p>
+<p id="msg" style="margin-top:12px; font-weight:bold; color:#d63384;"></p>
+<p style="margin-top:10px;font-size:12px;">🌸 ¡Vamos! Let's Go! - Dora 🌸</p>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 var map = L.map('map').setView([34.0151, 71.5805], 14);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
 var bus = L.marker([34.0151, 71.5805]).addTo(map);
-bus.bindPopup("🚌 Bus 5 - LIVE").openPopup();
+bus.bindPopup("🚌 Bus 5 - LIVE 💖").openPopup();
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
@@ -59,12 +60,7 @@ for(let i=1; i<=8; i++){
   b.className = "seat" + (i<=4 ? " female" : "");
   b.innerText = "Seat " + i;
   b.onclick = async function(){
-    if(b.classList.contains("booked")){
-      let ids = bookingIds[i] || [];
-      for(let id of ids){ await deleteDoc(doc(db, "bookings", id)); }
-      document.getElementById("msg").innerText = "Seat " + i + " Cancelled ✅";
-      return;
-    }
+    if(b.classList.contains("booked")){ let ids = bookingIds[i] || []; for(let id of ids){ await deleteDoc(doc(db, "bookings", id)); } document.getElementById("msg").innerText = "Seat " + i + " Cancelled ✅"; return; }
     await addDoc(collection(db, "bookings"), { seat: i, name: "Laiba Israr", bus: "Bus 5", time: new Date().toString() });
     document.getElementById("msg").innerText = "Seat " + i + " Booked ✅";
   };
