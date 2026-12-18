@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html><head><title>Admin - Live SOS</title>
-<style>body{font-family:Arial;background:#111;color:white;padding:20px}.card{background:#ff2222;padding:15px;border-radius:12px;margin:10px 0}a{color:yellow;font-weight:bold}</style>
+<style>body{font-family:Arial;background:#111;color:white;padding:20px}.card{background:#ff2222;padding:15px;border-radius:12px;margin:10px 0}a{color:yellow;font-weight:bold}.resolve{background:white;color:red;border:none;padding:10px 15px;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:10px;width:100%}</style>
 </head><body>
 <h1>🚨 Live SOS Alerts</h1>
 <div id="list">Waiting for SOS...</div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getFirestore, collection, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getFirestore, collection, onSnapshot, query, orderBy, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAU8VXLPUZQ1-TNeEoTNku9-qGi6mB3apk",
@@ -20,15 +20,22 @@ const firebaseConfig = {
 };
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+
+window.resolveSOS = async function(id){
+  if(confirm("Mark this SOS as Resolved?")){
+    await deleteDoc(doc(db, "sos", id));
+  }
+};
+
 const q = query(collection(db, "sos"), orderBy("time", "desc"));
 onSnapshot(q, (snap) => {
   let html = "";
   snap.forEach(d => {
     let s = d.data();
     let locHtml = s.location && s.location.startsWith("http") ? `<a href="${s.location.split(" ")[0]}" target="_blank">📍 OPEN IN GOOGLE MAPS</a><br><small>${s.location}</small>` : `📍 ${s.location}`;
-    html += `<div class="card"><b>${s.name}</b> - ${s.bus}<br>${locHtml}<br>🕒 ${s.time}</div>`;
+    html += `<div class="card"><b>${s.name}</b> - ${s.bus}<br>${locHtml}<br>🕒 ${s.time}<br><button class="resolve" onclick="resolveSOS('${d.id}')">✅ MARK AS RESOLVED</button></div>`;
   });
-  document.getElementById("list").innerHTML = html || "No SOS yet";
+  document.getElementById("list").innerHTML = html || "No SOS yet ✅ All Clear!";
 });
 </script>
 </body></html>
