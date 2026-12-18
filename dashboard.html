@@ -8,27 +8,28 @@
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Segoe UI', Arial; background: linear-gradient(135deg,#6366f1,#a855f7,#ec4899); padding: 12px; min-height:100vh; }
-.card { background: white; padding: 20px; border-radius: 20px; width: 100%; max-width: 500px; margin: auto; text-align: center; box-shadow: 0 15px 30px rgba(0,0,0,0.25); }
-#map { height: 300px; width: 100%; border-radius: 15px; margin: 15px 0; border:3px solid #eef2ff; }
-.sos { background: linear-gradient(90deg,#ef4444,#dc2626); color: white; border: none; padding: 16px; width: 100%; border-radius: 12px; font-size: 18px; font-weight:bold; cursor: pointer; margin-top: 5px; box-shadow:0 5px 15px rgba(239,68,68,0.4); }
+.card { background: white; padding: 22px; border-radius: 24px; width: 100%; max-width: 500px; margin: auto; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+#map { height: 300px; width: 100%; border-radius: 16px; margin: 15px 0; border:3px solid #eef2ff; }
+.sos { background: linear-gradient(90deg,#ef4444,#dc2626); color: white; border: none; padding: 16px; width: 100%; border-radius: 14px; font-size: 18px; font-weight:bold; cursor: pointer; box-shadow:0 8px 20px rgba(239,68,68,0.4); }
 .seats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 15px; }
-.seat { padding: 14px 5px; border-radius: 12px; border: 1px solid #e5e7eb; cursor: pointer; background: #f3f4f6; font-size: 14px; font-weight:bold; }
+.seat { padding: 16px 5px; border-radius: 14px; border: 1px solid #e5e7eb; cursor: pointer; background: #f3f4f6; font-size: 14px; font-weight:bold; }
 .seat.female { background: #fce7f3; border-color: #ec4899; color:#be185d; }
-.seat.selected { background: #4ade80; }
-.seat.booked { background: #ef4444; color: white; cursor: pointer; }
-.badge{background:#dcfce7;color:#166534;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:bold}
+.seat.booked { background: #ef4444; color: white; }
+.badge{background:#dcfce7;color:#166534;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:bold}
+.header-emoji{font-size:32px}
 </style>
 </head>
 <body>
 <div class="card">
-<h2>🚌 Bus 5 - University Route</h2>
-<p style="margin:8px 0;"><span class="badge">● LIVE</span> Driver: Ahmed</p>
+<div class="header-emoji">🚌</div>
+<h2>Bus 5 - University Route</h2>
+<p style="margin:10px 0;"><span class="badge">● LIVE</span> &nbsp; Driver: Ahmed</p>
 <div id="map"></div>
 <button class="sos" onclick="sendSOS()">🚨 SOS - SEND LIVE LOCATION</button>
-<h3 style="margin-top:18px;">💺 Book Your Seat</h3>
-<p style="font-size:13px; margin:5px 0;">Pink = Female Only | Red = Booked (Tap red to Cancel)</p>
+<h3 style="margin-top:20px;">💺 Book Your Seat</h3>
+<p style="font-size:13px; margin:6px 0; color:#666;">Pink = Female Only | Red = Booked (Tap to Cancel)</p>
 <div class="seats" id="seats"></div>
-<p id="msg" style="margin-top:10px; font-weight:bold;"></p>
+<p id="msg" style="margin-top:12px; font-weight:bold; color:#4f46e5;"></p>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -59,7 +60,9 @@ for(let i=1; i<=8; i++){
   b.innerText = "Seat " + i;
   b.onclick = async function(){
     if(b.classList.contains("booked")){
-      if(bookingIds[i]){ await deleteDoc(doc(db, "bookings", bookingIds[i])); document.getElementById("msg").innerText = "Seat " + i + " Cancelled ❌"; }
+      let ids = bookingIds[i] || [];
+      for(let id of ids){ await deleteDoc(doc(db, "bookings", id)); }
+      document.getElementById("msg").innerText = "Seat " + i + " Cancelled ✅";
       return;
     }
     await addDoc(collection(db, "bookings"), { seat: i, name: "Laiba Israr", bus: "Bus 5", time: new Date().toString() });
@@ -68,10 +71,9 @@ for(let i=1; i<=8; i++){
   seatsDiv.appendChild(b); seatBtns[i] = b;
 }
 onSnapshot(collection(db, "bookings"), (snap) => {
-  // reset all first
   for(let i=1; i<=8; i++){ let btn = seatBtns[i]; btn.classList.remove("booked"); btn.innerText = "Seat " + i; }
   bookingIds = {};
-  snap.forEach(d => { let bk = d.data(); let btn = seatBtns[bk.seat]; if(btn){ btn.classList.add("booked"); btn.innerText = "Seat " + bk.seat + " ❌"; bookingIds[bk.seat] = d.id; } });
+  snap.forEach(d => { let bk = d.data(); let btn = seatBtns[bk.seat]; if(btn){ btn.classList.add("booked"); btn.innerText = "Seat " + bk.seat + " ❌"; if(!bookingIds[bk.seat]) bookingIds[bk.seat]=[]; bookingIds[bk.seat].push(d.id); } });
 });
 </script>
 </body>
