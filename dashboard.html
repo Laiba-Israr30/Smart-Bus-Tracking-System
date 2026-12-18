@@ -7,25 +7,26 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: Arial; background: #eef2ff; padding: 12px; }
-.card { background: white; padding: 16px; border-radius: 15px; width: 100%; max-width: 500px; margin: auto; text-align: center; }
-#map { height: 300px; width: 100%; border-radius: 12px; margin: 15px 0; }
-.sos { background: red; color: white; border: none; padding: 15px; width: 100%; border-radius: 10px; font-size: 18px; cursor: pointer; margin-top: 12px; }
+body { font-family: 'Segoe UI', Arial; background: linear-gradient(135deg,#6366f1,#a855f7,#ec4899); padding: 12px; min-height:100vh; }
+.card { background: white; padding: 20px; border-radius: 20px; width: 100%; max-width: 500px; margin: auto; text-align: center; box-shadow: 0 15px 30px rgba(0,0,0,0.25); }
+#map { height: 300px; width: 100%; border-radius: 15px; margin: 15px 0; border:3px solid #eef2ff; }
+.sos { background: linear-gradient(90deg,#ef4444,#dc2626); color: white; border: none; padding: 16px; width: 100%; border-radius: 12px; font-size: 18px; font-weight:bold; cursor: pointer; margin-top: 5px; box-shadow:0 5px 15px rgba(239,68,68,0.4); }
 .seats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 15px; }
-.seat { padding: 12px 5px; border-radius: 8px; border: 1px solid #ccc; cursor: pointer; background: #f3f4f6; font-size: 14px; }
-.seat.female { background: #fce7f3; border-color: #ec4899; }
+.seat { padding: 14px 5px; border-radius: 12px; border: 1px solid #e5e7eb; cursor: pointer; background: #f3f4f6; font-size: 14px; font-weight:bold; }
+.seat.female { background: #fce7f3; border-color: #ec4899; color:#be185d; }
 .seat.selected { background: #4ade80; }
-.seat.booked { background: #ef4444; color: white; cursor: not-allowed; }
+.seat.booked { background: #ef4444; color: white; cursor: pointer; }
+.badge{background:#dcfce7;color:#166534;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:bold}
 </style>
 </head>
 <body>
 <div class="card">
 <h2>🚌 Bus 5 - University Route</h2>
-<p style="margin:8px 0;">ETA: 5 mins | Driver: Ahmed</p>
+<p style="margin:8px 0;"><span class="badge">● LIVE</span> Driver: Ahmed</p>
 <div id="map"></div>
 <button class="sos" onclick="sendSOS()">🚨 SOS - SEND LIVE LOCATION</button>
-<h3 style="margin-top:15px;">💺 Book Your Seat</h3>
-<p style="font-size:13px; margin:5px 0;">Pink = Female Only | Red = Already Booked</p>
+<h3 style="margin-top:18px;">💺 Book Your Seat</h3>
+<p style="font-size:13px; margin:5px 0;">Pink = Female Only | Red = Booked (Tap red to Cancel)</p>
 <div class="seats" id="seats"></div>
 <p id="msg" style="margin-top:10px; font-weight:bold;"></p>
 </div>
@@ -33,61 +34,44 @@ body { font-family: Arial; background: #eef2ff; padding: 12px; }
 <script>
 var map = L.map('map').setView([34.0151, 71.5805], 14);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
-var lat = 34.0151, lng = 71.5805;
-var bus = L.marker([lat, lng]).addTo(map);
-bus.bindPopup("🚌 Bus 5 - University Road").openPopup();
-setInterval(function(){
-  lat += 0.001; lng += 0.001;
-  bus.setLatLng([lat, lng]);
-  map.setView([lat, lng]);
-}, 3000);
+var bus = L.marker([34.0151, 71.5805]).addTo(map);
+bus.bindPopup("🚌 Bus 5 - LIVE").openPopup();
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-const firebaseConfig = {
-  apiKey: "AIzaSyAU8VXLPUZQ1-TNeEoTNku9-qGi6mB3apk",
-  authDomain: "smart-bus-tracking-921c8.firebaseapp.com",
-  projectId: "smart-bus-tracking-921c8",
-  storageBucket: "smart-bus-tracking-921c8.firebasestorage.app",
-  messagingSenderId: "366179080930",
-  appId: "1:366179080930:web:a9bb566f2f005503f15cbb",
-  measurementId: "G-N9DTXBYWQ9"
-};
+import { getFirestore, collection, addDoc, onSnapshot, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+const firebaseConfig = { apiKey: "AIzaSyAU8VXLPUZQ1-TNeEoTNku9-qGi6mB3apk", authDomain: "smart-bus-tracking-921c8.firebaseapp.com", projectId: "smart-bus-tracking-921c8", storageBucket: "smart-bus-tracking-921c8.firebasestorage.app", messagingSenderId: "366179080930", appId: "1:366179080930:web:a9bb566f2f005503f15cbb", measurementId: "G-N9DTXBYWQ9" };
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
-
+onSnapshot(doc(db, "busLocation", "Bus5"), (d) => { if(d.exists()){ let b = d.data(); bus.setLatLng([b.lat, b.lng]); map.setView([b.lat, b.lng]); } });
 window.sendSOS = async function() {
   let loc = "GPS not allowed";
-  try {
-    const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, {enableHighAccuracy: true, timeout: 15000, maximumAge: 0}));
-    loc = `https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude} (${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}) - Accuracy: ${Math.round(pos.coords.accuracy)}m`;
-  } catch(e) {}
+  try { const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, {enableHighAccuracy: true, timeout: 15000, maximumAge: 0})); loc = `https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude} (${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}) - Accuracy: ${Math.round(pos.coords.accuracy)}m`; } catch(e) {}
   await addDoc(collection(db, "sos"), { name: "Laiba Israr", bus: "Bus 5", location: loc, time: new Date().toString() });
   alert("SOS Sent! Admin will see it LIVE ✅");
 }
-
-// SEAT BOOKING
 let seatsDiv = document.getElementById("seats");
 let seatBtns = {};
+let bookingIds = {};
 for(let i=1; i<=8; i++){
   let b = document.createElement("div");
   b.className = "seat" + (i<=4 ? " female" : "");
   b.innerText = "Seat " + i;
   b.onclick = async function(){
-    if(b.classList.contains("booked")) return;
+    if(b.classList.contains("booked")){
+      if(bookingIds[i]){ await deleteDoc(doc(db, "bookings", bookingIds[i])); document.getElementById("msg").innerText = "Seat " + i + " Cancelled ❌"; }
+      return;
+    }
     await addDoc(collection(db, "bookings"), { seat: i, name: "Laiba Israr", bus: "Bus 5", time: new Date().toString() });
-    document.getElementById("msg").innerText = "Seat " + i + " Booked ✅ Saved to Firebase!";
+    document.getElementById("msg").innerText = "Seat " + i + " Booked ✅";
   };
-  seatsDiv.appendChild(b);
-  seatBtns[i] = b;
+  seatsDiv.appendChild(b); seatBtns[i] = b;
 }
 onSnapshot(collection(db, "bookings"), (snap) => {
-  snap.forEach(d => {
-    let bk = d.data();
-    let btn = seatBtns[bk.seat];
-    if(btn){ btn.classList.add("booked"); btn.innerText = "Seat " + bk.seat + " ❌"; }
-  });
+  // reset all first
+  for(let i=1; i<=8; i++){ let btn = seatBtns[i]; btn.classList.remove("booked"); btn.innerText = "Seat " + i; }
+  bookingIds = {};
+  snap.forEach(d => { let bk = d.data(); let btn = seatBtns[bk.seat]; if(btn){ btn.classList.add("booked"); btn.innerText = "Seat " + bk.seat + " ❌"; bookingIds[bk.seat] = d.id; } });
 });
 </script>
 </body>
