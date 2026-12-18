@@ -22,9 +22,7 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
 window.resolveSOS = async function(id){
-  if(confirm("Mark this SOS as Resolved?")){
-    await deleteDoc(doc(db, "sos", id));
-  }
+  await deleteDoc(doc(db, "sos", id));
 };
 
 const q = query(collection(db, "sos"), orderBy("time", "desc"));
