@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html><head><title>Admin - Live SOS</title>
-<style>body{font-family:Arial;background:#111;color:white;padding:20px}.card{background:#ff2222;padding:15px;border-radius:12px;margin:10px 0}</style>
+<style>body{font-family:Arial;background:#111;color:white;padding:20px}.card{background:#ff2222;padding:15px;border-radius:12px;margin:10px 0}a{color:yellow;font-weight:bold}</style>
 </head><body>
 <h1>🚨 Live SOS Alerts</h1>
 <div id="list">Waiting for SOS...</div>
@@ -25,7 +25,8 @@ onSnapshot(q, (snap) => {
   let html = "";
   snap.forEach(d => {
     let s = d.data();
-    html += `<div class="card"><b>${s.name}</b> - ${s.bus}<br>📍 ${s.location}<br>🕒 ${s.time}</div>`;
+    let locHtml = s.location && s.location.startsWith("http") ? `<a href="${s.location.split(" ")[0]}" target="_blank">📍 OPEN IN GOOGLE MAPS</a><br><small>${s.location}</small>` : `📍 ${s.location}`;
+    html += `<div class="card"><b>${s.name}</b> - ${s.bus}<br>${locHtml}<br>🕒 ${s.time}</div>`;
   });
   document.getElementById("list").innerHTML = html || "No SOS yet";
 });
