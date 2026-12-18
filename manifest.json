@@ -1,0 +1,15 @@
+{
+  "name": "Smart Bus Tracking",
+  "short_name": "Bus Tracker",
+  "start_url": "/Smart-Bus-Tracking-System/",
+  "display": "standalone",
+  "background_color": "#eef2ff",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/744/744465.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
