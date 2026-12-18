@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Driver - Live Location</title>
+<style>body{font-family:Arial;background:#0f172a;color:white;text-align:center;padding:30px}button{background:#22c55e;color:white;border:none;padding:18px;width:100%;border-radius:12px;font-size:18px;font-weight:bold}#status{margin-top:15px}</style>
+</head><body>
+<h1>🚌 Driver - Bus 5</h1>
+<p>Press START and keep this page open. Your GPS will move the bus on student map LIVE.</p>
+<button onclick="start()">▶ START LIVE LOCATION</button>
+<p id="status">Not started</p>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+const firebaseConfig = { apiKey: "AIzaSyAU8VXLPUZQ1-TNeEoTNku9-qGi6mB3apk", authDomain: "smart-bus-tracking-921c8.firebaseapp.com", projectId: "smart-bus-tracking-921c8", storageBucket: "smart-bus-tracking-921c8.firebasestorage.app", messagingSenderId: "366179080930", appId: "1:366179080930:web:a9bb566f2f005503f15cbb", measurementId: "G-N9DTXBYWQ9" };
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+window.start = function(){
+  document.getElementById("status").innerText = "Sharing LIVE... Keep page open!";
+  navigator.geolocation.watchPosition(async (pos) => {
+    await setDoc(doc(db, "busLocation", "Bus5"), { lat: pos.coords.latitude, lng: pos.coords.longitude, time: new Date().toString(), driver: "Ahmed" });
+    document.getElementById("status").innerText = "LIVE: " + pos.coords.latitude.toFixed(5) + ", " + pos.coords.longitude.toFixed(5);
+  }, (e)=>{ alert("Allow Location!"); }, {enableHighAccuracy: true});
+}
+</script>
+</body></html>
