@@ -1,21 +1,73 @@
-  <!DOCTYPE html>
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <title>Smart University Bus</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="manifest" href="manifest.json">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Bus - University Bus Tracking</title>
+<link rel="manifest" href="manifest.json">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.card {
+  background: white;
+  width: 100%;
+  max-width: 400px;
+  padding: 30px 25px;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+.card h1 { font-size: 28px; margin-bottom: 5px; }
+.card p { color: #666; margin-bottom: 20px; }
+input {
+  width: 100%;
+  padding: 14px;
+  margin: 8px 0;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font-size: 16px;
+}
+button {
+  width: 100%;
+  padding: 15px;
+  background: #4f46e5;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 10px;
+}
+button:hover { background: #4338ca; }
+.links { margin-top: 15px; font-size: 14px; }
+.links a { color: #4f46e5; text-decoration: none; font-weight: bold; }
+</style>
 </head>
 <body>
-  <div class="card">
-    <h1>🚌 Smart University Bus</h1>
-    <p>Live Tracking + SOS + Female Seat Booking</p>
-    <input type="text" placeholder="Student ID">
-    <input type="password" placeholder="Password">
-    <button onclick="login()">Login</button>
-    <p id="msg"></p>
-  </div>
-  <script src="script.js"></script>
+<div class="card">
+<h1>🚌 Smart Bus</h1>
+<p>University Bus Tracking System<br>Peshawar</p>
+<input type="text" placeholder="Enter Your Name / Email">
+<input type="password" placeholder="Enter Password">
+<button onclick="login()">Login</button>
+<div class="links">
+<p><a href="dashboard.html">Go to Student Dashboard →</a></p>
+<p style="margin-top:10px;"><a href="admin.html">Admin Login →</a></p>
+</div>
+</div>
+<script>
+function login(){
+  window.location.href = "dashboard.html";
+}
+</script>
 </body>
 </html>
-                                                        
-
