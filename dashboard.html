@@ -20,7 +20,7 @@ body { font-family: 'Segoe UI', Arial; background: linear-gradient(135deg,#ff9ec
 </head>
 <body>
 <div class="card">
-<div style="font-size:55px;">👧🏻🧒🏻🎒</div>
+<div style="font-size:55px;">👧🏻🧒🏻</div>
 <h2 style="color:#d63384;">🚌 Bus 5 - University Route</h2>
 <p style="margin:8px 0;color:#a4133c;">Safe Ride For Everyone 💙💖</p>
 <p style="margin:8px 0;"><span class="badge">● LIVE</span> &nbsp; Driver: Ahmed</p>
@@ -38,7 +38,7 @@ body { font-family: 'Segoe UI', Arial; background: linear-gradient(135deg,#ff9ec
 var map = L.map('map').setView([34.0151, 71.5805], 14);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
 var bus = L.marker([34.0151, 71.5805]).addTo(map);
-bus.bindPopup("🚌 Bus 5 - LIVE 💖").openPopup();
+bus.bindPopup("🚌 Bus 5 - LIVE ").openPopup();
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
