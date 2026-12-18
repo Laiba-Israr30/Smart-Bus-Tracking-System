@@ -1,53 +1,66 @@
 <!DOCTYPE html>
-<html><head><title>Admin - Live SOS</title>
-<style>body{font-family:Arial;background:#111;color:white;padding:20px}.card{background:#ff2222;padding:15px;border-radius:12px;margin:10px 0}a{color:yellow;font-weight:bold}.resolve{background:white;color:red;border:none;padding:10px 15px;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:10px;width:100%}.booking{background:#1e293b;padding:12px;border-radius:12px;margin:8px 0}.clear{background:#facc15;color:black;border:none;padding:14px;width:100%;border-radius:10px;font-weight:bold;font-size:16px;cursor:pointer;margin:10px 0}</style>
-</head><body>
-<h1>🚨 Live SOS Alerts</h1>
-<div id="list">Waiting for SOS...</div>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Smart Bus 💖</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial; background: linear-gradient(135deg,#ff9ecd,#ff5da2,#ff8fab); padding: 12px; min-height:100vh; }
+.card { background: #fff0f6; padding: 20px; border-radius: 26px; width: 100%; max-width: 500px; margin: auto; text-align: center; box-shadow: 0 20px 40px rgba(255,0,110,0.3); border:3px solid #ff69b4; }
+h2 { color:#d63384; margin-bottom:5px; }
+h3 { color:#d63384; text-align:left; margin-top:20px; margin-bottom:10px; }
+.item { background:white; border:2px solid #ffb6d9; border-radius:14px; padding:12px; margin:8px 0; text-align:left; font-size:14px; color:#333; }
+.item.sos { border-color:#ff2e63; background:#fff1f2; }
+.clear { background: linear-gradient(90deg,#ff2e63,#ff006e); color:white; border:none; padding:14px; width:100%; border-radius:14px; font-size:15px; font-weight:bold; cursor:pointer; margin:10px 0; box-shadow:0 8px 20px rgba(255,0,110,0.4); }
+a { color:#d63384; font-size:13px; text-decoration:none; display:block; margin-top:15px; }
+.badge{background:#ffdeeb;color:#c9184a;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="card">
+<div style="font-size:50px;">👧🏻🧒🏻🎒</div>
+<h2>👩‍💼 Admin Panel</h2>
+<p style="color:#a4133c; margin:5px 0 10px;">Smart Bus - Safe For Everyone 💙💖</p>
+<p><span class="badge">● LIVE ADMIN</span></p>
 
-<h2 style="margin-top:25px;">💺 Booked Seats</h2>
-<button class="clear" onclick="clearAllSeats()">🧹 CLEAR ALL SEATS</button>
-<div id="bookings">No bookings yet</div>
+<h3>🚨 Live SOS Alerts</h3>
+<div id="sosList"><p style="color:#a4133c;">Waiting for SOS...</p></div>
+
+<h3>💺 Booked Seats</h3>
+<button class="clear" onclick="clearSeats()">🧹 CLEAR ALL SEATS</button>
+<div id="bookList"><p style="color:#a4133c;">No bookings yet</p></div>
+
+<a href="dashboard.html">← Back to Dashboard</a>
+<p style="margin-top:12px;font-size:12px;color:#a4133c;">🌸 Dora & Diego say: Travel Safe Together!</p>
+</div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getFirestore, collection, onSnapshot, query, orderBy, deleteDoc, doc, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyAU8VXLPUZQ1-TNeEoTNku9-qGi6mB3apk",
-  authDomain: "smart-bus-tracking-921c8.firebaseapp.com",
-  projectId: "smart-bus-tracking-921c8",
-  storageBucket: "smart-bus-tracking-921c8.firebasestorage.app",
-  messagingSenderId: "366179080930",
-  appId: "1:366179080930:web:a9bb566f2f005503f15cbb",
-  measurementId: "G-N9DTXBYWQ9"
-};
+import { getFirestore, collection, onSnapshot, deleteDoc, doc, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+const firebaseConfig = { apiKey: "AIzaSyAU8VXLPUZQ1-TNeEoTNku9-qGi6mB3apk", authDomain: "smart-bus-tracking-921c8.firebaseapp.com", projectId: "smart-bus-tracking-921c8", storageBucket: "smart-bus-tracking-921c8.firebasestorage.app", messagingSenderId: "366179080930", appId: "1:366179080930:web:a9bb566f2f005503f15cbb", measurementId: "G-N9DTXBYWQ9" };
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-window.resolveSOS = async function(id){ await deleteDoc(doc(db, "sos", id)); };
-
-window.clearAllSeats = async function(){
-  const snap = await getDocs(collection(db, "bookings"));
-  for(let d of snap.docs){ await deleteDoc(doc(db, "bookings", d.id)); }
-  alert("All seats cleared ✅");
-};
-
-const q = query(collection(db, "sos"), orderBy("time", "desc"));
-onSnapshot(q, (snap) => {
-  let html = "";
-  snap.forEach(d => {
-    let s = d.data();
-    let locHtml = s.location && s.location.startsWith("http") ? `<a href="${s.location.split(" ")[0]}" target="_blank">📍 OPEN IN GOOGLE MAPS</a><br><small>${s.location}</small>` : `📍 ${s.location}`;
-    html += `<div class="card"><b>${s.name}</b> - ${s.bus}<br>${locHtml}<br>🕒 ${s.time}<br><button class="resolve" onclick="resolveSOS('${d.id}')">✅ MARK AS RESOLVED</button></div>`;
-  });
-  document.getElementById("list").innerHTML = html || "No SOS yet ✅ All Clear!";
+onSnapshot(collection(db, "sos"), (snap) => {
+  let div = document.getElementById("sosList");
+  if(snap.empty){ div.innerHTML = "<p style='color:#a4133c;'>Waiting for SOS...</p>"; return; }
+  div.innerHTML = "";
+  snap.forEach(d => { let s = d.data(); div.innerHTML += `<div class="item sos">🚨 <b>${s.name || "Student"}</b> - ${s.bus || ""}<br>📍 ${s.location || ""}<br>🕒 ${s.time || ""}</div>`; });
 });
 
 onSnapshot(collection(db, "bookings"), (snap) => {
-  let html = "";
-  snap.forEach(d => { let b = d.data(); html += `<div class="booking">💺 Seat ${b.seat} - ${b.name} (${b.bus})<br><small>${b.time}</small></div>`; });
-  document.getElementById("bookings").innerHTML = html || "No bookings yet";
+  let div = document.getElementById("bookList");
+  if(snap.empty){ div.innerHTML = "<p style='color:#a4133c;'>No bookings yet</p>"; return; }
+  div.innerHTML = "";
+  snap.forEach(d => { let b = d.data(); div.innerHTML += `<div class="item">💺 <b>Seat ${b.seat}</b> - ${b.name || ""} - ${b.bus || ""}<br>🕒 ${b.time || ""}</div>`; });
 });
+
+window.clearSeats = async function(){
+  let snap = await getDocs(collection(db, "bookings"));
+  for(let d of snap.docs){ await deleteDoc(doc(db, "bookings", d.id)); }
+  alert("All Seats Cleared ✅");
+}
 </script>
-</body></html>
+</body>
+</html>
