@@ -67,10 +67,15 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 window.sendSOS = async function() {
+  let loc = "GPS not allowed";
+  try {
+    const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej));
+    loc = `https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude} (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)})`;
+  } catch(e) {}
   await addDoc(collection(db, "sos"), {
     name: "Laiba Israr",
     bus: "Bus 5",
-    location: "University Road, Peshawar",
+    location: loc,
     time: new Date().toString()
   });
   alert("SOS Sent! Admin will see it LIVE ✅");
