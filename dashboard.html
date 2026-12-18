@@ -69,8 +69,8 @@ const db = getFirestore(app);
 window.sendSOS = async function() {
   let loc = "GPS not allowed";
   try {
-    const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej));
-    loc = `https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude} (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)})`;
+    const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, {enableHighAccuracy: true, timeout: 15000, maximumAge: 0}));
+    loc = `https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude} (${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}) - Accuracy: ${Math.round(pos.coords.accuracy)}m`;
   } catch(e) {}
   await addDoc(collection(db, "sos"), {
     name: "Laiba Israr",
